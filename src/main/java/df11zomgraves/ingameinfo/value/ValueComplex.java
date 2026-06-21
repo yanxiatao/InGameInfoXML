@@ -1,10 +1,10 @@
 package df11zomgraves.ingameinfo.value;
 
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -107,8 +107,8 @@ public abstract class ValueComplex extends Value {
 		@Override
 		public String getValue() {
 			try {
-				ResourceLocation res = new ResourceLocation(getValue(0));
-				Item item = ForgeRegistries.ITEMS.getValue(res);
+				ResourceLocation res = ResourceLocation.parse(getValue(0));
+				Item item = BuiltInRegistries.ITEM.get(res);
 				int itemCount = minecraft.player.getInventory().countItem(item);
 				return String.valueOf(itemCount);
 			} catch (final Exception e2) {
@@ -243,9 +243,9 @@ public abstract class ValueComplex extends Value {
 			try {
 				final int size = this.values.size();
 				String value = getValue(0);
-				final ResourceLocation what = new ResourceLocation(value);
+				final ResourceLocation what = ResourceLocation.parse(value);
 				if (size == 1) {
-					Item item = ForgeRegistries.ITEMS.getValue(what);
+					Item item = BuiltInRegistries.ITEM.get(what);
 					if (item != null) {
 						ItemStack itemStack = item.getDefaultInstance();
 						InfoItem infoItem = new InfoItem(itemStack);

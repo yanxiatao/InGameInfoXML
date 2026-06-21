@@ -1,36 +1,37 @@
 package df11zomgraves.ingameinfo.network;
 
-import java.util.function.Supplier;
-
+import df11zomgraves.ingameinfo.reference.Names;
 import df11zomgraves.ingameinfo.util.MathUtils;
-import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public class RequestMSPTPacket {
-	public void encode(final FriendlyByteBuf buf) {
+public record RequestMSPTPacket() implements CustomPacketPayload {
+	public static final Type<RequestMSPTPacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Names.MODID, "request_mspt"));
+	public static final StreamCodec<ByteBuf, RequestMSPTPacket> STREAM_CODEC = StreamCodec.unit(new RequestMSPTPacket());
+
+	@Override
+	public Type<? extends CustomPacketPayload> type() {
+		return TYPE;
 	}
-	
-	public static RequestMSPTPacket decode(final FriendlyByteBuf buf) {
-		return new RequestMSPTPacket();
-	}
-	
-	public void handleMessage(Supplier<NetworkEvent.Context> context) {
-		context.get().enqueueWork(() -> {
-			final ServerPlayer player = context.get().getSender();
-			if (player != null) {
+
+	public static void handle(RequestMSPTPacket packet, IPayloadContext context) {
+		context.enqueueWork(() -> {
+			if (context.flow().isServerbound() && context.player() instanceof ServerPlayer player) {
 				MinecraftServer server = player.getServer();
 				if (server == null)
 					return;
 				long[] times = server.getTickTime(player.level().dimension());
 				if (times != null) {
 					double mspt = MathUtils.mean(times) * 1.0E-6D;
-					PacketHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), new ResponseMSPTPacket(mspt));
+					PacketDistributor.sendToPlayer(player, new ResponseMSPTPacket(mspt));
 				}
 			}
 		});
-		context.get().setPacketHandled(true);
 	}
 }

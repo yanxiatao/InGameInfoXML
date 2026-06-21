@@ -3,45 +3,45 @@ package df11zomgraves.ingameinfo.handler;
 import df11zomgraves.ingameinfo.InGameInfoXML;
 import df11zomgraves.ingameinfo.reference.Alignment;
 import df11zomgraves.ingameinfo.reference.Names;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.config.ModConfigEvent;
 
 // An example config class. This is not required, but it's a good idea to have one to keep your config organized.
 // Demonstrates how to use Forge's config APIs
-@Mod.EventBusSubscriber(modid = Names.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Names.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class ConfigurationHandler {
-	public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
-	public static final ForgeConfigSpec SPEC;
+	public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+	public static final ModConfigSpec SPEC;
 
-	public static final ForgeConfigSpec.ConfigValue<Integer> FILE_INTERVAL_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Double> SCALE_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<String> CONFIG_NAME_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Boolean> SHOW_IN_CHAT_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Boolean> SHOW_ON_PLAYER_LIST_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Boolean> SHOW_OVERLAY_POTIONS_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Boolean> SHOW_OVERLAY_ITEM_ICONS_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Boolean> NUMERIC_AMPLIFIER_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Boolean> SEND_SEED_TO_CHAT_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Boolean> SHOW_SURVIVAL_HUD_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Long> SEED_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Alignment> ALIGNMENT_MIDDLECENTER_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Integer> HEALTH_DECIMAL_PLACE_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Integer> HUNGER_DECIMAL_PLACE_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Integer> MSPT_DECIMAL_PLACE_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Integer> TPS_DECIMAL_PLACE_DEFAULT;
-	public static final ForgeConfigSpec.ConfigValue<Boolean> DISPLAY_INVISIBLE_PLAYER_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Integer> FILE_INTERVAL_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Double> SCALE_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<String> CONFIG_NAME_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Boolean> SHOW_IN_CHAT_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Boolean> SHOW_ON_PLAYER_LIST_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Boolean> SHOW_OVERLAY_POTIONS_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Boolean> SHOW_OVERLAY_ITEM_ICONS_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Boolean> NUMERIC_AMPLIFIER_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Boolean> SEND_SEED_TO_CHAT_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Boolean> SHOW_SURVIVAL_HUD_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Long> SEED_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Alignment> ALIGNMENT_MIDDLECENTER_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Integer> HEALTH_DECIMAL_PLACE_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Integer> HUNGER_DECIMAL_PLACE_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Integer> MSPT_DECIMAL_PLACE_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Integer> TPS_DECIMAL_PLACE_DEFAULT;
+	public static final ModConfigSpec.ConfigValue<Boolean> DISPLAY_INVISIBLE_PLAYER_DEFAULT;
 
-	public static final ForgeConfigSpec.ConfigValue<String> ALIGN_TOP_LEFT;
-	public static final ForgeConfigSpec.ConfigValue<String> ALIGN_TOP_CENTER;
-	public static final ForgeConfigSpec.ConfigValue<String> ALIGN_TOP_RIGHT;
-	public static final ForgeConfigSpec.ConfigValue<String> ALIGN_MIDDLE_LEFT;
-	public static final ForgeConfigSpec.ConfigValue<String> ALIGN_CENTER;
-	public static final ForgeConfigSpec.ConfigValue<String> ALIGN_MIDDLE_RIGHT;
-	public static final ForgeConfigSpec.ConfigValue<String> ALIGN_BOTTOM_LEFT;
-	public static final ForgeConfigSpec.ConfigValue<String> ALIGN_BOTTOM_CENTER;
-	public static final ForgeConfigSpec.ConfigValue<String> ALIGN_BOTTOM_RIGHT;
+	public static final ModConfigSpec.ConfigValue<String> ALIGN_TOP_LEFT;
+	public static final ModConfigSpec.ConfigValue<String> ALIGN_TOP_CENTER;
+	public static final ModConfigSpec.ConfigValue<String> ALIGN_TOP_RIGHT;
+	public static final ModConfigSpec.ConfigValue<String> ALIGN_MIDDLE_LEFT;
+	public static final ModConfigSpec.ConfigValue<String> ALIGN_CENTER;
+	public static final ModConfigSpec.ConfigValue<String> ALIGN_MIDDLE_RIGHT;
+	public static final ModConfigSpec.ConfigValue<String> ALIGN_BOTTOM_LEFT;
+	public static final ModConfigSpec.ConfigValue<String> ALIGN_BOTTOM_CENTER;
+	public static final ModConfigSpec.ConfigValue<String> ALIGN_BOTTOM_RIGHT;
 
 	public static boolean showOverlayItemIcons;
 	public static boolean showOverlayPotions;

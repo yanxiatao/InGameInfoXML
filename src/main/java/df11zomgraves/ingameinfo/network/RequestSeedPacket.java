@@ -1,29 +1,29 @@
 package df11zomgraves.ingameinfo.network;
 
-import java.util.function.Supplier;
-
-import net.minecraft.network.FriendlyByteBuf;
+import df11zomgraves.ingameinfo.reference.Names;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public class RequestSeedPacket {
+public record RequestSeedPacket() implements CustomPacketPayload {
+	public static final Type<RequestSeedPacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Names.MODID, "request_seed"));
+	public static final StreamCodec<ByteBuf, RequestSeedPacket> STREAM_CODEC = StreamCodec.unit(new RequestSeedPacket());
 
-	public void encode(final FriendlyByteBuf buf) {
+	@Override
+	public Type<? extends CustomPacketPayload> type() {
+		return TYPE;
 	}
 
-	public static RequestSeedPacket decode(final FriendlyByteBuf buf) {
-		return new RequestSeedPacket();
-	}
-
-	public void handleMessage(Supplier<NetworkEvent.Context> context) {
-		context.get().enqueueWork(() -> {
-			final ServerPlayer player = context.get().getSender();
-			if (player != null) {
+	public static void handle(RequestSeedPacket packet, IPayloadContext context) {
+		context.enqueueWork(() -> {
+			if (context.flow().isServerbound() && context.player() instanceof ServerPlayer player) {
 				long seed = player.serverLevel().getSeed();
-				PacketHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), new ResponseSeedPacket(seed));
+				PacketDistributor.sendToPlayer(player, new ResponseSeedPacket(seed));
 			}
 		});
-		context.get().setPacketHandled(true);
 	}
 }

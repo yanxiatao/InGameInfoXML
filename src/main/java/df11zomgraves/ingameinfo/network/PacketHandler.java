@@ -1,31 +1,49 @@
 package df11zomgraves.ingameinfo.network;
 
-import java.util.function.Predicate;
-
 import df11zomgraves.ingameinfo.reference.Names;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
+@EventBusSubscriber(modid = Names.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class PacketHandler {
-	private static final String PROTOCOL_VERSION = "1";
-	private static final Predicate<String> ABSENT_OR_EQUAL = NetworkRegistry.acceptMissingOr(PROTOCOL_VERSION::equals);
-	public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
-			new ResourceLocation(Names.MODID, "igi_network"), () -> PROTOCOL_VERSION, ABSENT_OR_EQUAL, ABSENT_OR_EQUAL);
 
 	public PacketHandler() {
-
 	}
 
 	public static void init() {
-		int id = 0;
-		INSTANCE.registerMessage(id++, RequestSeedPacket.class, RequestSeedPacket::encode,
-				RequestSeedPacket::decode, RequestSeedPacket::handleMessage);
-		INSTANCE.registerMessage(id++, ResponseSeedPacket.class, ResponseSeedPacket::encode, ResponseSeedPacket::decode,
-				ResponseSeedPacket::handleMessage);
-		INSTANCE.registerMessage(id++, RequestMSPTPacket.class, RequestMSPTPacket::encode,
-				RequestMSPTPacket::decode, RequestMSPTPacket::handleMessage);
-		INSTANCE.registerMessage(id++, ResponseMSPTPacket.class, ResponseMSPTPacket::encode, ResponseMSPTPacket::decode,
-				ResponseMSPTPacket::handleMessage);
+		// Registration happens via the event system now
+	}
+
+	@SubscribeEvent
+	public static void register(final RegisterPayloadHandlersEvent event) {
+		final PayloadRegistrar registrar = event.registrar("1");
+
+		// Register server-bound packets (client -> server)
+		registrar.playToServer(
+			RequestSeedPacket.TYPE,
+			RequestSeedPacket.STREAM_CODEC,
+			RequestSeedPacket::handle
+		);
+
+		registrar.playToServer(
+			RequestMSPTPacket.TYPE,
+			RequestMSPTPacket.STREAM_CODEC,
+			RequestMSPTPacket::handle
+		);
+
+		// Register client-bound packets (server -> client)
+		registrar.playToClient(
+			ResponseSeedPacket.TYPE,
+			ResponseSeedPacket.STREAM_CODEC,
+			ResponseSeedPacket::handle
+		);
+
+		registrar.playToClient(
+			ResponseMSPTPacket.TYPE,
+			ResponseMSPTPacket.STREAM_CODEC,
+			ResponseMSPTPacket::handle
+		);
 	}
 }

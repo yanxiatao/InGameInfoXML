@@ -201,7 +201,7 @@ public class InGameInfoCore {
 				inputStream = new FileInputStream(this.configFile);
 			} else {
 				InGameInfoXML.logger.debug("Loading default config...");
-				final ResourceLocation resourceLocation = new ResourceLocation("ingameinfo",
+				final ResourceLocation resourceLocation = ResourceLocation.fromNamespaceAndPath("ingameinfo",
 						Names.Files.FILE_XML.toLowerCase(Locale.ENGLISH));
 				final Optional<Resource> resource = this.minecraft.getResourceManager().getResource(resourceLocation);
 				inputStream = resource.get().open();

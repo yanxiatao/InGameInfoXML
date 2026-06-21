@@ -1,36 +1,32 @@
 package df11zomgraves.ingameinfo.network;
 
-import java.util.function.Supplier;
-
 import df11zomgraves.ingameinfo.InGameInfoXML;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import df11zomgraves.ingameinfo.reference.Names;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public class ResponseMSPTPacket {
-	public double mspt;
-	
-	public ResponseMSPTPacket() {
-		this.mspt = -1;
+public record ResponseMSPTPacket(double mspt) implements CustomPacketPayload {
+	public static final Type<ResponseMSPTPacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Names.MODID, "response_mspt"));
+	public static final StreamCodec<ByteBuf, ResponseMSPTPacket> STREAM_CODEC = StreamCodec.composite(
+		ByteBufCodecs.DOUBLE,
+		ResponseMSPTPacket::mspt,
+		ResponseMSPTPacket::new
+	);
+
+	@Override
+	public Type<? extends CustomPacketPayload> type() {
+		return TYPE;
 	}
-	
-	public ResponseMSPTPacket(final double mspt) {
-		this.mspt = mspt;
-	}
-	
-	public void encode(final FriendlyByteBuf buf) {
-		buf.writeDouble(this.mspt);
-	}
-	
-	public static ResponseMSPTPacket decode(final FriendlyByteBuf buf) {
-		return new ResponseMSPTPacket(buf.readDouble());
-	}
-	
-	public void handleMessage(Supplier<NetworkEvent.Context> context) {
-		context.get().enqueueWork(() -> {
-			InGameInfoXML.mspt = this.mspt;
-			InGameInfoXML.tps = (this.mspt == -1) ? -1 : Math.min(1000.0 / this.mspt, 20);
+
+	public static void handle(ResponseMSPTPacket packet, IPayloadContext context) {
+		context.enqueueWork(() -> {
+			InGameInfoXML.mspt = packet.mspt;
+			InGameInfoXML.tps = (packet.mspt == -1) ? -1 : Math.min(1000.0 / packet.mspt, 20);
 			InGameInfoXML.serverInstalled = true;
 		});
-		context.get().setPacketHandled(true);
 	}
 }

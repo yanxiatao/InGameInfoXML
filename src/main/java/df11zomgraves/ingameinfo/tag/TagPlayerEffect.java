@@ -78,7 +78,7 @@ public abstract class TagPlayerEffect extends Tag {
 			updatePotionEffects();
 			int potionIndex = this.index;
 			if (potionEffects.length > potionIndex) {
-				String str = I18n.get(potionEffects[potionIndex].getEffect().getDescriptionId());
+				String str = I18n.get(potionEffects[potionIndex].getEffect().value().getDescriptionId());
 				int amp = potionEffects[potionIndex].getAmplifier();
 				if (ConfigurationHandler.numericAmplifier)
 					return String.format("%s %d", str, amp + 1);
@@ -101,7 +101,7 @@ public abstract class TagPlayerEffect extends Tag {
 				int duration = potionEffects[this.index].getDuration();
 				if (duration == -1)
 					return "\u221e";
-				return StringUtil.formatTickDuration(duration);
+				return StringUtil.formatTickDuration(duration, 20);
 
 			}
 			return "0:00";
@@ -132,7 +132,7 @@ public abstract class TagPlayerEffect extends Tag {
 		public String getValue() {
 			updatePotionEffects();
 			if (potionEffects.length > this.index) {
-				boolean isBadEffect = potionEffects[this.index].getEffect().getCategory() == MobEffectCategory.HARMFUL;
+				boolean isBadEffect = potionEffects[this.index].getEffect().value().getCategory() == MobEffectCategory.HARMFUL;
 				return String.valueOf(isBadEffect);
 			}
 			return "false";
@@ -151,8 +151,7 @@ public abstract class TagPlayerEffect extends Tag {
 		public String getValue() {
 			updatePotionEffects();
 			if (potionEffects.length > this.index) {
-				final MobEffect mobEffect = potionEffects[this.index].getEffect();
-				final InfoEffect effect = new InfoEffect(mobEffect, this.large);
+				final InfoEffect effect = new InfoEffect(potionEffects[this.index].getEffect(), this.large);
 				info.add(effect);
 				return getIconTag(effect);
 			}

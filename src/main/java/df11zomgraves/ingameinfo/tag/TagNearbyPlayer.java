@@ -129,7 +129,7 @@ public abstract class TagNearbyPlayer extends Tag {
 
 				final PlayerInfo playerInfo = connection.getPlayerInfo(nearbyPlayers[this.index].getUUID());
 
-				final InfoIcon icon = new InfoIcon(playerInfo.getSkinLocation());
+				final InfoIcon icon = new InfoIcon(playerInfo.getSkin().texture());
 				icon.setTextureData(8, 8, 8, 8, 64, 64);
 				icon.setDisplayDimensions(0, 0, 8, 8);
 				info.add(icon);

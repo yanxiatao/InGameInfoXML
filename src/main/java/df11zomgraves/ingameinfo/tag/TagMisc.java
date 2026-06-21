@@ -2,7 +2,7 @@ package df11zomgraves.ingameinfo.tag;
 
 import df11zomgraves.ingameinfo.gui.overlay.InfoIcon;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 
 public abstract class TagMisc extends Tag {
 
@@ -159,21 +159,21 @@ public abstract class TagMisc extends Tag {
 	public static class MinecraftVersion extends TagMisc {
 		@Override
 		public String getValue() {
-			return net.minecraftforge.versions.mcp.MCPVersion.getMCPVersion();
+			return net.minecraft.SharedConstants.getCurrentVersion().getName();
 		}
 	}
 
 	public static class ForgeVersion extends TagMisc {
 		@Override
 		public String getValue() {
-			return net.minecraftforge.versions.forge.ForgeVersion.getVersion();
+			return net.neoforged.neoforge.internal.versions.neoforge.NeoForgeVersion.getVersion();
 		}
 	}
 
 	public static class MCPVersion extends TagMisc {
 		@Override
 		public String getValue() {
-			return net.minecraftforge.versions.mcp.MCPVersion.getMCPVersion();
+			return net.minecraft.SharedConstants.getCurrentVersion().getName();
 		}
 	}
 
@@ -194,8 +194,8 @@ public abstract class TagMisc extends Tag {
 	public static class JavaVersion extends TagMisc {
 		@Override
 		public String getValue() {
-			String javaVersion = String.format("%s %sbit", System.getProperty("java.version"),
-					minecraft.is64Bit() ? "64" : "32");
+			String arch = System.getProperty("sun.arch.data.model", "unknown");
+			String javaVersion = String.format("%s %sbit", System.getProperty("java.version"), arch);
 			return javaVersion;
 		}
 	}

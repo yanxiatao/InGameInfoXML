@@ -10,20 +10,17 @@ import df11zomgraves.ingameinfo.command.InGameInfoCommand;
 import df11zomgraves.ingameinfo.reference.Names;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.TickEvent.ClientTickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.loading.FMLPaths;
 
-@Mod.EventBusSubscriber(modid = Names.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Names.MODID, value = Dist.CLIENT)
 public class ForgeClientEventHandler {
 	@SubscribeEvent
-	public static void onClientTick(ClientTickEvent event) {
-		if (event.phase != TickEvent.Phase.END)
-			return;
+	public static void onClientTick(ClientTickEvent.Post event) {
 		while (KeyInputHandler.KEY_RELOAD.consumeClick()) {
 			Minecraft mc = Minecraft.getInstance();
 			mc.gui.getChat().addMessage(Component.translatable(Names.Command.Message.RELOAD));

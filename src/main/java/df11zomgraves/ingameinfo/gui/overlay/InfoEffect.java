@@ -8,22 +8,23 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.MobEffectTextureManager;
+import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 
 public class InfoEffect extends Info {
 	private static final Minecraft MINECRAFT = Minecraft.getInstance();
-	private final MobEffect effect;
+	private final Holder<MobEffect> effect;
 	private final int size;
 
-	public InfoEffect(MobEffect effect) {
+	public InfoEffect(Holder<MobEffect> effect) {
 		this(effect, false, 0, 0);
 	}
 
-	public InfoEffect(MobEffect effect, final boolean large) {
+	public InfoEffect(Holder<MobEffect> effect, final boolean large) {
 		this(effect, large, 0, 0);
 	}
 
-	public InfoEffect(MobEffect effect, final boolean large, int x, int y) {
+	public InfoEffect(Holder<MobEffect> effect, final boolean large, int x, int y) {
 		super(x, y);
 		this.effect = effect;
 		this.size = large ? 18 : 9;

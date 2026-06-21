@@ -25,13 +25,13 @@ public class InfoIcon extends Info {
 	private int displayHeight;
 
 	public InfoIcon(final String location) {
-		this(new ResourceLocation(location));
+		this(ResourceLocation.parse(location));
 	}
 
 	public InfoIcon(final String location, final int displayX, final int displayY, final int displayWidth,
 			final int displayHeight, final int iconX, final int iconY, final int iconWidth, final int iconHeight,
 			final int textureWidth, final int textureHeight, final int x, final int y) {
-		this(new ResourceLocation(location), displayX, displayY, displayWidth, displayHeight, iconX, iconY, iconWidth,
+		this(ResourceLocation.parse(location), displayX, displayY, displayWidth, displayHeight, iconX, iconY, iconWidth,
 				iconHeight, textureWidth, textureHeight, x, y);
 	}
 
@@ -75,13 +75,12 @@ public class InfoIcon extends Info {
 			final Matrix4f pose = guiGraphics.pose().last().pose();
 			RenderSystem.enableBlend();
 			Tesselator tessellator = Tesselator.getInstance();
-			BufferBuilder bufferbuilder = tessellator.getBuilder();
-			bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-			bufferbuilder.vertex(pose, x1, y1, 0).uv(this.uv0.x, this.uv0.y).endVertex();
-			bufferbuilder.vertex(pose, x1, y2, 0).uv(this.uv0.x, this.uv1.y).endVertex();
-			bufferbuilder.vertex(pose, x2, y2, 0).uv(this.uv1.x, this.uv1.y).endVertex();
-			bufferbuilder.vertex(pose, x2, y1, 0).uv(this.uv1.x, this.uv0.y).endVertex();
-			BufferUploader.drawWithShader(bufferbuilder.end());
+			BufferBuilder bufferbuilder = tessellator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+			bufferbuilder.addVertex(pose, x1, y1, 0).setUv(this.uv0.x, this.uv0.y);
+			bufferbuilder.addVertex(pose, x1, y2, 0).setUv(this.uv0.x, this.uv1.y);
+			bufferbuilder.addVertex(pose, x2, y2, 0).setUv(this.uv1.x, this.uv1.y);
+			bufferbuilder.addVertex(pose, x2, y1, 0).setUv(this.uv1.x, this.uv0.y);
+			BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
 		} catch (final Exception e) {
 			InGameInfoXML.logger.debug(e);
 		}

@@ -302,7 +302,7 @@ public abstract class TagPlayerGeneral extends Tag {
 		@Override
 		public String getValue() {
 			final PlayerInfo playerInfo = minecraft.getConnection().getPlayerInfo(player.getUUID());
-			final InfoIcon icon = new InfoIcon(playerInfo.getSkinLocation());
+			final InfoIcon icon = new InfoIcon(playerInfo.getSkin().texture());
 			icon.setTextureData(8, 8, 8, 8, 64, 64);
 			icon.setDisplayDimensions(0, 0, 8, 8);
 			info.add(icon);

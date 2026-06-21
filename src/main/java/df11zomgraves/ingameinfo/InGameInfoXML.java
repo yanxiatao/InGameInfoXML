@@ -12,14 +12,14 @@ import df11zomgraves.ingameinfo.network.PacketHandler;
 import df11zomgraves.ingameinfo.reference.Names;
 import df11zomgraves.ingameinfo.tag.TagRegistry;
 import df11zomgraves.ingameinfo.value.ValueRegistry;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.fml.loading.FMLLoader;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.fml.loading.FMLPaths;
 
 // The value here should match an entry in the META-INF/mods.toml file
 @Mod(Names.MODID)
@@ -31,10 +31,9 @@ public class InGameInfoXML {
 	public static boolean serverInstalled = false;
 	public static boolean existMSPT = false;
 
-	public InGameInfoXML(FMLJavaModLoadingContext context) {
+	public InGameInfoXML(IEventBus modEventBus, ModContainer modContainer) {
 		PacketHandler.init();
-		IEventBus modEventBus = context.getModEventBus();
-		context.registerConfig(ModConfig.Type.CLIENT, ConfigurationHandler.SPEC);
+		modContainer.registerConfig(ModConfig.Type.CLIENT, ConfigurationHandler.SPEC);
 		modEventBus.addListener(this::clientSetup);
 		InGameInfoArgumentTypes.COMMAND_ARGUMENT_TYPES.register(modEventBus);
 	}
@@ -42,9 +41,8 @@ public class InGameInfoXML {
 	private void clientSetup(final FMLClientSetupEvent event) {
 		if (FMLLoader.getLoadingModList().getModFileById("chloride") != null)
 			logger.warn("Chloride installed. may cause FPS do not display. use Xenon instead.");
-		
-		IEventBus bus = MinecraftForge.EVENT_BUS;
-		bus.register(InGameInfoCore.INSTANCE);
+
+		IEventBus bus = NeoForge.EVENT_BUS;
 		bus.register(Ticker.INSTANCE);
 		ValueRegistry.INSTANCE.init();
 		TagRegistry.INSTANCE.init();

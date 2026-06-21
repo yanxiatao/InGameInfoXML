@@ -2,7 +2,6 @@ package df11zomgraves.ingameinfo.handler;
 
 import df11zomgraves.ingameinfo.InGameInfoCore;
 import df11zomgraves.ingameinfo.InGameInfoXML;
-import df11zomgraves.ingameinfo.network.PacketHandler;
 import df11zomgraves.ingameinfo.network.RequestMSPTPacket;
 import df11zomgraves.ingameinfo.network.RequestSeedPacket;
 import df11zomgraves.ingameinfo.reference.Names;
@@ -14,13 +13,12 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.client.event.RenderGuiEvent;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.gui.overlay.NamedGuiOverlay;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 
 public class Ticker {
 	public static final Ticker INSTANCE = new Ticker();
@@ -33,14 +31,13 @@ public class Ticker {
 	private boolean isRunning() {
 		if (!enabled)
 			return false;
-		// a && b || !a && !b --> a == b
 		Options options = this.client.options;
 		if (options != null) {
 			if (!ConfigurationHandler.showOnPlayerList && options.keyPlayerList.isDown())
 				return false;
 			if (options.hideGui)
 				return false;
-			if (options.renderDebug || options.renderDebugCharts)
+			if (this.client.getDebugOverlay().showDebugScreen())
 				return false;
 			if (this.client.gui == null)
 				return true;
@@ -50,16 +47,17 @@ public class Ticker {
 		}
 		return false;
 	}
-	
+
 	@SubscribeEvent
-	public void onRenderGuiOverlayEvent(final RenderGuiOverlayEvent.Pre event) {
-		NamedGuiOverlay overlay = event.getOverlay();
-		boolean isSurvivalHUD = overlay == VanillaGuiOverlay.PLAYER_HEALTH.type()
-				|| overlay == VanillaGuiOverlay.FOOD_LEVEL.type() || overlay == VanillaGuiOverlay.ARMOR_LEVEL.type();
+	public void onRenderGuiLayerEvent(final RenderGuiLayerEvent.Pre event) {
+		net.minecraft.resources.ResourceLocation layerId = event.getName();
+		boolean isSurvivalHUD = layerId.equals(VanillaGuiLayers.PLAYER_HEALTH)
+				|| layerId.equals(VanillaGuiLayers.FOOD_LEVEL)
+				|| layerId.equals(VanillaGuiLayers.ARMOR_LEVEL);
 
 		if (isSurvivalHUD && !ConfigurationHandler.showSurvivalHUD)
 			event.setCanceled(true);
-		else if (overlay == VanillaGuiOverlay.POTION_ICONS.type() && !ConfigurationHandler.showOverlayPotions)
+		else if (layerId.equals(VanillaGuiLayers.EFFECTS) && !ConfigurationHandler.showOverlayPotions)
 			event.setCanceled(true);
 	}
 
@@ -72,8 +70,8 @@ public class Ticker {
 	}
 
 	@SubscribeEvent
-	public void onClientTick(final TickEvent.ClientTickEvent event) {
-		boolean inGameCurrent = (client.level == null ? false : true);
+	public void onClientTick(final ClientTickEvent.Post event) {
+		boolean inGameCurrent = (client.level != null);
 		if (inGame) {
 			if (!inGameCurrent) {
 				InGameInfoXML.seed = ConfigurationHandler.seed;
@@ -95,7 +93,7 @@ public class Ticker {
 					} else if (InGameInfoXML.serverInstalled)
 						try {
 							InGameInfoXML.serverInstalled = false;
-							PacketHandler.INSTANCE.sendToServer(new RequestMSPTPacket());
+							net.neoforged.neoforge.network.PacketDistributor.sendToServer(new RequestMSPTPacket());
 						} catch (Exception e) {
 							InGameInfoXML.mspt = -1;
 							InGameInfoXML.tps = -1;
@@ -108,20 +106,12 @@ public class Ticker {
 				inGame = true;
 				InGameInfoXML.serverInstalled = true;
 				showVerionInfo();
-				PacketHandler.INSTANCE.sendToServer(new RequestSeedPacket());
+				net.neoforged.neoforge.network.PacketDistributor.sendToServer(new RequestSeedPacket());
 			} catch (Exception e) {
 				InGameInfoXML.seed = ConfigurationHandler.seed;
 			}
-		onTick(event);
-	}
 
-	@SubscribeEvent
-	public void onRenderTick(final TickEvent.RenderTickEvent event) {
-		onTick(event);
-	}
-
-	private void onTick(final TickEvent event) {
-		if ((!enabled || this.client.options == null) && event.type == TickEvent.Type.CLIENT)
+		if (!enabled || this.client.options == null)
 			Tag.releaseResources();
 	}
 
